@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="小奇奇育儿卡">
+<meta name="theme-color" content="#E8F4FD">
+<title>小奇奇育儿卡片</title>
+<link rel="manifest" href="manifest.json">
+<style>
+/* ====== 基础重置 ====== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  background:linear-gradient(180deg,#E8F4FD 0%,#D4ECFC 40%,#C5E8F7 100%);
+  min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;
+  color:#333;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* ====== 背景云朵 ====== */
+.clouds{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.cloud{
+  position:absolute;background:#fff;border-radius:50%;
+  opacity:.6;animation:floatCloud linear infinite;
+}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.cloud-1{width:120px;height:50px;top:8%;left:-150px;animation-duration:35s;animation-delay:0s}
+.cloud-1::before{width:50px;height:50px;top:-25px;left:25px}
+.cloud-1::after{width:70px;height:60px;top:-20px;left:55px}
+.cloud-2{width:100px;height:40px;top:18%;left:-120px;animation-duration:28s;animation-delay:10s}
+.cloud-2::before{width:40px;height:40px;top:-20px;left:20px}
+.cloud-2::after{width:55px;height:45px;top:-15px;left:50px}
+.cloud-3{width:140px;height:55px;top:65%;left:-180px;animation-duration:40s;animation-delay:5s}
+.cloud-3::before{width:55px;height:55px;top:-30px;left:30px}
+.cloud-3::after{width:80px;height:65px;top:-25px;left:65px}
+.cloud-4{width:80px;height:35px;top:78%;left:-100px;animation-duration:25s;animation-delay:18s}
+.cloud-4::before{width:35px;height:35px;top:-18px;left:15px}
+.cloud-4::after{width:45px;height:38px;top:-12px;left:40px}
+
+@keyframes floatCloud{
+  from{transform:translateX(0)}
+  to{transform:translateX(calc(100vw + 300px))}
+}
+
+/* ====== 主容器 ====== */
+.container{
+  position:relative;z-index:1;
+  max-width:480px;margin:0 auto;padding:20px 16px 30px;
+}
+
+/* ====== 顶部宝宝信息 ====== */
+.header{
+  text-align:center;padding:10px 0 6px;
+}
+.avatar-wrap{
+  display:inline-block;position:relative;
+  margin-bottom:4px;
+}
+.avatar{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,#FFE082,#FFB74D);
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;box-shadow:0 4px 16px rgba(255,179,71,.35);
+  animation:bounce 2s ease-in-out infinite;
+}
+@keyframes bounce{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+.avatar-sparkle{
+  position:absolute;top:-4px;right:-4px;
+  font-size:18px;animation:twinkle 1.5s ease-in-out infinite;
+}
+.avatar-sparkle:nth-child(2){top:auto;bottom:0;left:-2px;right:auto;animation-delay:.5s}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1)}}
+
+.baby-name{
+  font-size:28px;font-weight:700;
+  background:linear-gradient(135deg,#FF6B6B,#FF8E53);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.age-display{
+  font-size:15px;color:#5C7B93;margin-top:2px;
+}
+.age-display .age-num{
+  font-size:22px;font-weight:700;color:#FF6B6B;
+}
+.progress-wrap{
+  margin:10px auto 0;max-width:200px;height:6px;
+  background:rgba(255,255,255,.7);border-radius:3px;overflow:hidden;
+}
+.progress-bar{
+  height:100%;border-radius:3px;
+  background:linear-gradient(90deg,#FF9FF3,#FECA57,#FF6B6B);
+  transition:width .5s ease;
+}
+
+/* ====== 卡片 ====== */
+.card-wrapper{
+  position:relative;margin:16px 0;
+  transition:transform .35s cubic-bezier(.25,.8,.25,1.2),opacity .3s ease;
+}
+.card-wrapper.slide-out-left{transform:translateX(-60px);opacity:0}
+.card-wrapper.slide-out-right{transform:translateX(60px);opacity:0}
+.card-wrapper.slide-in{transform:translateX(0);opacity:1}
+
+.main-card{
+  background:#fff;border-radius:24px;padding:20px 18px;
+  box-shadow:0 8px 32px rgba(92,123,147,.12),0 2px 8px rgba(0,0,0,.04);
+  position:relative;overflow:hidden;
+}
+.main-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:5px;
+  background:linear-gradient(90deg,#FF9FF3,#FECA57,#4ECDC4,#A78BFA);
+}
+.card-month-title{
+  font-size:20px;font-weight:700;text-align:center;
+  margin:6px 0 14px;color:#444;
+}
+
+/* ====== 板块 ====== */
+.section{margin-bottom:14px}
+.section:last-child{margin-bottom:0}
+.section-header{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:12px;
+  font-size:16px;font-weight:600;
+}
+.section-header .section-icon{font-size:20px}
+.section-header .section-badge{
+  font-size:11px;padding:2px 8px;border-radius:10px;
+  background:rgba(255,255,255,.7);font-weight:400;
+}
+.section-body{padding:6px 12px 2px}
+.section-item{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:5px 0;font-size:15px;line-height:1.5;
+}
+.section-item .item-check{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  border:2px solid #ddd;margin-top:1px;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:transparent;
+}
+.section-item .item-check.checked{
+  border-color:currentColor;color:currentColor;
+}
+
+/* 各板块配色 */
+.sec-vaccine .section-header{background:#FFF0F0;color:#D63031}
+.sec-vaccine .section-item .item-check.checked{background:#FF6B6B;border-color:#FF6B6B}
+.sec-checkup .section-header{background:#E8FAF8;color:#00B894}
+.sec-checkup .section-item .item-check.checked{background:#4ECDC4;border-color:#4ECDC4}
+.sec-develop .section-header{background:#FFF4E6;color:#E17055}
+.sec-develop .section-item .item-check.checked{background:#FFB347;border-color:#FFB347}
+.sec-tips .section-header{background:#F3EEFF;color:#6C5CE7}
+.sec-tips .section-item .item-check.checked{background:#A78BFA;border-color:#A78BFA}
+
+/* ====== 自定义待办 ====== */
+.sec-custom{margin-top:12px}
+.sec-custom .section-header{
+  background:#FFF9E6;color:#B8860B;
+  border:2px dashed #F0D78C;
+}
+.sec-custom .custom-item{
+  display:flex;align-items:center;gap:8px;
+  padding:4px 0;font-size:15px;
+}
+.sec-custom .custom-item .item-check{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  border:2px solid #F0D78C;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:transparent;transition:all .2s;
+}
+.sec-custom .custom-item .item-check.checked{
+  background:#FECA57;border-color:#FECA57;color:#B8860B;
+}
+.sec-custom .custom-del{
+  margin-left:auto;width:24px;height:24px;border:none;background:none;
+  font-size:16px;cursor:pointer;opacity:.4;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.sec-custom .custom-del:active{opacity:1;background:#FFE0E0}
+.add-custom-btn{
+  display:flex;align-items:center;gap:6px;margin-top:6px;
+  padding:8px 14px;border:2px dashed #E0D0A0;border-radius:12px;
+  background:none;color:#B8860B;font-size:14px;cursor:pointer;
+  width:100%;justify-content:center;transition:all .2s;
+}
+.add-custom-btn:active{background:#FFF9E6;border-color:#FECA57}
+
+/* ====== 月龄导航 ====== */
+.nav-bar{
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;margin:16px 0 8px;
+}
+.nav-btn{
+  width:44px;height:44px;border-radius:50%;border:none;
+  background:rgba(255,255,255,.85);color:#5C7B93;
+  font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06);
+  transition:all .2s;display:flex;align-items:center;justify-content:center;
+}
+.nav-btn:active{transform:scale(.92);background:#fff}
+.nav-btn:disabled{opacity:.3;pointer-events:none}
+.nav-current{
+  font-size:16px;font-weight:600;color:#5C7B93;
+  min-width:80px;text-align:center;
+  padding:8px 16px;border-radius:20px;
+  background:rgba(255,255,255,.85);
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+  cursor:pointer;
+}
+.nav-current .current-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:#FF6B6B;margin-right:4px;vertical-align:middle;
+}
+
+/* ====== 月龄下拉 ====== */
+.month-selector{
+  display:flex;flex-wrap:wrap;gap:6px;
+  justify-content:center;margin:8px 0 4px;
+  max-height:0;overflow:hidden;transition:max-height .3s ease;
+  padding:0 8px;
+}
+.month-selector.open{max-height:300px;overflow-y:auto}
+.month-dot{
+  width:34px;height:34px;border-radius:50%;border:none;
+  background:rgba(255,255,255,.7);color:#7B9DB5;
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:all .15s;display:flex;align-items:center;justify-content:center;
+}
+.month-dot:active{transform:scale(.9)}
+.month-dot.active{
+  background:linear-gradient(135deg,#FF9FF3,#FECA57);
+  color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(255,159,243,.4);
+}
+.month-dot.has-vaccine{box-shadow:inset 0 0 0 2px #FF6B6B}
+.month-dot.has-vaccine.active{box-shadow:0 3px 10px rgba(255,159,243,.4),inset 0 0 0 2px #fff}
+
+/* ====== 底部 ====== */
+.footer-actions{
+  display:flex;gap:10px;margin-top:12px;justify-content:center;
+}
+.action-btn{
+  padding:10px 20px;border-radius:24px;border:none;
+  font-size:15px;font-weight:600;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;gap:6px;
+  box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+.action-btn:active{transform:scale(.95)}
+.btn-save{
+  background:linear-gradient(135deg,#FF9FF3,#FECA57);
+  color:#fff;
+}
+.btn-reset{
+  background:rgba(255,255,255,.85);color:#999;
+  font-size:12px;padding:8px 14px;
+}
+
+/* ====== 编辑弹窗 ====== */
+.modal-overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,.4);z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0}}
+.modal{
+  background:#fff;border-radius:20px;padding:24px 20px;
+  width:calc(100% - 40px);max-width:400px;
+  box-shadow:0 16px 48px rgba(0,0,0,.15);
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}}
+.modal h3{font-size:18px;margin-bottom:16px;text-align:center;color:#333}
+.modal input{
+  width:100%;padding:12px 16px;border:2px solid #E8E8E8;
+  border-radius:12px;font-size:16px;outline:none;transition:border .2s;
+}
+.modal input:focus{border-color:#FF9FF3}
+.modal-btns{display:flex;gap:10px;margin-top:16px}
+.modal-btns button{
+  flex:1;padding:12px;border-radius:12px;border:none;
+  font-size:16px;font-weight:600;cursor:pointer;
+}
+.modal-btn-cancel{background:#F0F0F0;color:#666}
+.modal-btn-confirm{background:linear-gradient(135deg,#FF9FF3,#FECA57);color:#fff}
+
+/* ====== Toast ====== */
+.toast{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(0,0,0,.75);color:#fff;padding:12px 24px;
+  border-radius:24px;font-size:15px;z-index:200;
+  pointer-events:none;animation:toastAnim 1.8s ease forwards;
+}
+@keyframes toastAnim{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  15%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  75%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-50%) translateY(-20px)}
+}
+
+/* ====== 桌面端优化 ====== */
+@media(min-width:600px){
+  .container{padding:30px 24px 40px}
+  .main-card{padding:28px 24px}
+  .avatar{width:88px;height:88px;font-size:48px}
+  .baby-name{font-size:32px}
+  .section-header{font-size:18px}
+  .section-item{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- 背景云朵 -->
+<div class="clouds">
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+  <div class="cloud cloud-4"></div>
+</div>
+
+<!-- 主容器 -->
+<div class="container" id="app">
+  <div class="header">
+    <div class="avatar-wrap">
+      <div class="avatar">👶</div>
+      <span class="avatar-sparkle">⭐</span>
+      <span class="avatar-sparkle">✨</span>
+    </div>
+    <div class="baby-name">小奇奇</div>
+    <div class="age-display" id="ageDisplay">加载中...</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card-wrapper" id="cardWrapper">
+    <div class="main-card" id="mainCard"></div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" id="btnPrev" title="上一月">◀</button>
+    <div class="nav-current" id="navCurrent">
+      <span class="current-dot"></span><span id="navLabel">本月</span>
+    </div>
+    <button class="nav-btn" id="btnNext" title="下一月">▶</button>
+  </div>
+
+  <div class="month-selector" id="monthSelector"></div>
+
+  <div class="footer-actions">
+    <button class="action-btn btn-save" id="btnSave">📷 保存卡片图片</button>
+  </div>
+  <div style="text-align:center;margin-top:12px">
+    <button class="action-btn btn-reset" id="btnReset">🔄 清除勾选状态</button>
+  </div>
+</div>
+
+<!-- 自定义待办弹窗 (隐藏) -->
+<div class="modal-overlay" id="modalOverlay" style="display:none">
+  <div class="modal">
+    <h3>✏️ 添加待办事项</h3>
+    <input type="text" id="modalInput" placeholder="例如：再做一次体检" maxlength="30">
+    <div class="modal-btns">
+      <button class="modal-btn-cancel" id="modalCancel">取消</button>
+      <button class="modal-btn-confirm" id="modalConfirm">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 育儿数据 ====================
+const MONTHLY_DATA = {"baby":{"nickname":"小奇奇","birthDate":"2025-09-21"},"months":{"0":{"title":"新生儿期","vaccines":[{"name":"乙肝疫苗（第1剂）","free":true,"desc":"出生24小时内接种"},{"name":"卡介苗","free":true,"desc":"预防结核病"}],"checkup":[{"name":"新生儿疾病筛查","desc":"足跟血检测遗传代谢病"},{"name":"听力筛查","desc":"早期发现听力问题"}],"development":["每天睡眠16-20小时","会紧紧抓住大人的手指","对强光和声音有反应","俯卧时能短暂抬头几秒"],"tips":["按需喂养，宝宝饿了就喂","每天观察黄疸变化","脐带护理，保持干燥清洁","补充维生素D（每天400IU）","多抱抱宝宝，建立安全感"]},"1":{"title":"第1个月","vaccines":[{"name":"乙肝疫苗（第2剂）","free":true,"desc":"满月时接种"}],"checkup":[{"name":"满月体检","desc":"身高、体重、头围测量，生长发育评估"}],"development":["俯卧时能短暂抬头","会注视人脸和跟踪移动物体","听到声音会有反应","发出「嗯嗯」「啊啊」的声音"],"tips":["坚持每天补充维生素D","每天让宝宝趴一会儿练习抬头","多跟宝宝面对面说话和微笑","学会分辨宝宝的哭声含义","注意肠胀气，可以给宝宝做排气操"]},"2":{"title":"第2个月","vaccines":[{"name":"脊灰灭活疫苗（第1剂）","free":true,"desc":"预防小儿麻痹症"}],"checkup":[],"development":["会发出「咕咕」「哦哦」的声音","追视能力更强，会跟着人看","开始微笑，会对人露出笑容","能握住摇铃几秒钟"],"tips":["继续每天补充维生素D","多做被动操，活动四肢","多跟宝宝说话、唱歌","用黑白卡/彩色卡刺激视觉","注意观察大便规律"]},"3":{"title":"第3个月","vaccines":[{"name":"脊灰灭活疫苗（第2剂）","free":true},{"name":"百白破疫苗（第1剂）","free":true,"desc":"预防百日咳、白喉、破伤风"}],"checkup":[{"name":"3月龄体检","desc":"身高体重测量、发育评估、肌张力检查"}],"development":["俯卧抬头可达45度","会翻身（从仰卧到侧卧）","会大笑出声","伸手去抓眼前的东西","对自己的手很感兴趣，会盯着看"],"tips":["继续补充维生素D","多趴着练习抬头和翻身","给宝宝准备安全的抓握玩具","开始建立睡眠规律","注意口水增多，准备口水巾"]},"4":{"title":"第4个月","vaccines":[{"name":"脊灰减毒活疫苗（第3剂）","free":true,"desc":"口服滴剂"},{"name":"百白破疫苗（第2剂）","free":true}],"checkup":[],"development":["能够翻身（仰卧翻俯卧）","扶坐时头稳稳当当","会伸手抓东西塞进嘴里","会发出尖叫和咯咯笑","开始认人，对陌生人会害羞"],"tips":["继续补充维生素D","观察宝宝是否对辅食有兴趣（挺舌反射消失）","注意安全，防止翻身坠床","可以给宝宝玩牙胶","多跟宝宝互动做各种表情"]},"5":{"title":"第5个月","vaccines":[{"name":"百白破疫苗（第3剂）","free":true}],"checkup":[],"development":["能靠着坐一会儿","熟练翻身，双向翻滚","会玩自己的脚丫","能分辨熟悉和陌生的人","对镜子里的自己感兴趣"],"tips":["准备开始添加辅食（观察宝宝是否准备好了）","继续补充维生素D","多跟宝宝做互动游戏（躲猫猫等）","注意口腔清洁，出牙前用纱布擦牙龈","保证每天户外活动1小时"]},"6":{"title":"第6个月","vaccines":[{"name":"乙肝疫苗（第3剂）","free":true,"desc":"完成乙肝基础免疫"},{"name":"A群流脑疫苗（第1剂）","free":true,"desc":"预防流行性脑膜炎"}],"checkup":[{"name":"6月龄体检","desc":"身高体重头围、血常规检查、听力复查"}],"development":["能够独坐一会儿","会翻身双向自如","可能开始出牙（下门牙）","会模仿大人的声音","开始理解简单的因果关系（摇铃会响）"],"tips":["🥄 正式添加辅食！从高铁米粉开始","每次只添加一种新食物，观察3天是否过敏","辅食从稀到稠、从细到粗","继续母乳/配方奶为主，辅食为辅","训练宝宝用吸管杯喝水","注意出牙期不适，准备磨牙棒"]},"7":{"title":"第7个月","vaccines":[],"checkup":[],"development":["能独坐很稳","开始匍匐爬行","会用手抓东西吃","会模仿简单声音（如咳嗽声）","开始理解「不」的意思"],"tips":["辅食多样化：蔬菜泥、水果泥、蛋黄","可以开始添加肉泥（鸡肉、猪肉）","练习用杯子喝水","安全防护：装好床栏、收起危险物品","多给宝宝读绘本","继续补充维生素D"]},"8":{"title":"第8个月","vaccines":[{"name":"麻腮风疫苗（第1剂）","free":true,"desc":"⚠️ 重要！预防麻疹、腮腺炎、风疹"},{"name":"乙脑减毒活疫苗（第1剂）","free":true,"desc":"预防流行性乙型脑炎"}],"checkup":[{"name":"8月龄体检","desc":"常规体格检查、发育评估"}],"development":["会爬得很好，甚至扶东西站起来","会用拇指和食指捏小东西","会叫「爸爸」「妈妈」（不一定有意识）","会模仿大人拍手、挥手再见","开始有分离焦虑"],"tips":["⚠️ 麻腮风疫苗接种后7-12天可能发烧，提前准备退烧药","辅食可以加鱼、虾、肝泥","爬行期注意安全防护（插座盖、桌角贴）","多跟宝宝说话，语言启蒙黄金期","不要强迫宝宝离开你，分离焦虑是正常的","建立睡前仪式（洗澡→按摩→讲故事→睡觉）"]},"9":{"title":"第9个月","vaccines":[{"name":"A群流脑疫苗（第2剂）","free":true}],"checkup":[],"development":["扶走或扶着家具横着走","会拍手、挥手再见","能听懂简单指令（「给我」「过来」）","会自己拿饼干吃","懂得「不」的含义"],"tips":["练习用勺子自己吃饭（会很脏，但要坚持）","辅食从泥糊向碎末过渡","多爬行，不要急着让宝宝走路","继续补充维生素D","可以开始尝试全蛋（先试蛋黄，无过敏再加蛋白）"]},"10":{"title":"第10个月","vaccines":[],"checkup":[],"development":["扶走越来越自如","会用手指指东西表达需求","会说1-2个有意义的词","会模仿大人动作（打电话、梳头）","喜欢把东西放进容器再拿出来"],"tips":["辅食向碎块状过渡，锻炼咀嚼","注意用电安全、抽屉安全锁","每天保证户外活动","继续绘本阅读和语言互动","给宝宝准备积木等益智玩具"]},"11":{"title":"第11个月","vaccines":[],"checkup":[],"development":["能够独自站立几秒钟","会蹲下捡东西再站起来","会说2-3个词","能理解更多指令","开始对同龄宝宝感兴趣"],"tips":["准备学步鞋，在家赤脚更好","语言大爆发前夜，多输入多对话","三餐+两点的饮食规律建立","准备断夜奶","可以开始尝试纯牛奶吗？不，继续母乳/配方奶"]},"12":{"title":"第12个月 · 1岁啦 🎂","vaccines":[{"name":"乙脑减毒活疫苗（第2剂）","free":true}],"checkup":[{"name":"12月龄体检","desc":"身高体重头围、血常规、视力筛查、发育评估"}],"development":["可能开始独立走路","会说3-5个词","会用勺子自己吃饭（虽然很乱）","知道身体部位（眼睛、鼻子、嘴巴）","会模仿做家务"],"tips":["🎂 小奇奇1岁生日快乐！","可以开始喝纯牛奶了","逐步过渡到家庭饮食（少盐少油）","培养良好的饮食习惯","坚持每天刷牙","可以断开母乳或减少奶量","开始建立规则意识"]},"13":{"title":"第13个月","vaccines":[],"checkup":[],"development":["走路越来越稳","会说5-10个词","能用手指指认物品","会自己翻书（几页一起翻）","对同龄宝宝有互动"],"tips":["食物可以更大块，锻炼咀嚼","开始训练自己用勺子","每天户外活动至少1小时","建立1岁后的作息规律","继续语言输入，描述正在做的事"]},"14":{"title":"第14个月","vaccines":[],"checkup":[],"development":["走得很好，甚至开始跑","会爬楼梯（手脚并用）","词汇量快速增长","会模仿大人行为","开始有脾气，会说「不」"],"tips":["正面引导，少说「不要」，多说「我们要…」","安全第一，注意攀爬风险","培养收拾玩具的好习惯","可以开始用训练筷"]},"15":{"title":"第15个月","vaccines":[],"checkup":[],"development":["会倒退走","能听懂更多指令","会乱涂乱画","开始出现自我意识","喜欢扔东西"],"tips":["给孩子选择权（「穿红色还是蓝色？」）","准备蜡笔和大纸，鼓励涂鸦","扔东西是探索，不要过度制止","继续保持每天阅读习惯"]},"16":{"title":"第16个月","vaccines":[],"checkup":[],"development":["跑得越来越快","会踢球","可以说15-20个词","会自己脱鞋脱袜子","开始喜欢角色扮演（喂娃娃吃饭等）"],"tips":["多提供户外跑跳机会","角色扮演是认知发展的重要方式","开始如厕训练准备（买小马桶）","注意陌生人焦虑可能再次出现"]},"17":{"title":"第17个月","vaccines":[],"checkup":[],"development":["会上台阶（扶着栏杆）","会说简单句子（两个字组合）","喜欢帮大人做事","会指认身体更多部位","模仿能力越来越强"],"tips":["让孩子参与简单家务（扔垃圾、收碗）","多给正面反馈和鼓励","注意预防意外伤害","坚持每天户外活动"]},"18":{"title":"第18个月 · 1岁半","vaccines":[{"name":"百白破疫苗（第4剂）","free":true,"desc":"加强免疫"},{"name":"麻腮风疫苗（第2剂）","free":true},{"name":"甲肝减毒活疫苗","free":true,"desc":"预防甲型肝炎"}],"checkup":[{"name":"18月龄体检","desc":"身高体重头围、发育评估、语言筛查"}],"development":["能自己走路、跑步","会说20-50个词","能指出图片中的物品","会自己用勺子吃饭","开始有物权意识（「我的！」）"],"tips":["⚠️ 一次打3针疫苗，可能会有反应，提前准备","如厕训练可以正式开始","物权意识是正常阶段，不要贴「小气」标签","多提供社交机会","建立规则但不要太严厉"]},"19":{"title":"第19个月","vaccines":[],"checkup":[],"development":["会双脚跳（可能还不太稳）","词汇量快速增长","会自己穿简单的衣服","喜欢重复听同一个故事","开始会耍小脾气"],"tips":["耐心应对重复需求（宝宝在建立安全感）","继续如厕训练","提供丰富的语言环境","用选择题代替命令（「先刷牙还是先洗脸？」）"]},"20":{"title":"第20个月","vaccines":[],"checkup":[],"development":["能跑得很稳","会说简单短句","能认出照片里的自己","会模仿画直线","开始理解颜色"],"tips":["多玩认颜色、认形状的游戏","提供安全的探索空间","继续培养自己吃饭的习惯","注意牙齿清洁，养成刷牙习惯"]},"21":{"title":"第21个月","vaccines":[],"checkup":[],"development":["能踢球、抛球","会说3-4个词的短句","会主动跟人打招呼","能完成简单拼图","开始对数字有兴趣"],"tips":["多玩数字歌、手指谣","创造社交机会（公园、早教）","鼓励表达情绪而不是哭闹","继续维持规律的作息"]},"22":{"title":"第22个月","vaccines":[],"checkup":[],"development":["会双脚跳离地","能说出自己的名字","会自己穿鞋（不分左右）","喜欢问「这是什么？」","可以自己吃饭不乱洒"],"tips":["耐心回答宝宝的问题","开始性别意识萌芽","周末多安排亲子户外活动","可以尝试游泳等运动"]},"23":{"title":"第23个月","vaccines":[],"checkup":[],"development":["能单脚站立片刻","会说5-6个词的句子","能说出几种颜色","会自己穿脱裤子","开始会编简单的故事"],"tips":["鼓励讲故事、角色扮演","准备2岁生日！","可以尝试分房睡","注意看电视/屏幕时间每天不超过1小时"]},"24":{"title":"第24个月 · 2岁啦 🎂","vaccines":[{"name":"乙脑减毒活疫苗（第2剂）","free":true,"desc":"加强免疫"}],"checkup":[{"name":"24月龄体检","desc":"身高体重、发育评估、视力检查"}],"development":["能跑、跳、爬、踢球","会说6-8个词的句子","能说出自己名字和年龄","会自己穿脱简单衣物","开始跟小朋友互动玩耍"],"tips":["🎂 小奇奇2岁生日快乐！","可以开始去幼儿园适应班","培养自己上厕所的习惯","建立简单家务责任制","情绪管理是这一年的重点","开始培养分享意识"]},"25":{"title":"第25个月","development":["会双脚跳","能说简单短句","会自己穿鞋","开始问「为什么」"],"tips":["耐心回答宝宝的「为什么」","培养自己穿鞋穿衣的习惯","可以开始简单的数数游戏","注意保护好奇心"]},"26":{"title":"第26个月","development":["能单脚站几秒","词汇量快速增长","会自己洗手","开始理解大小概念"],"tips":["多玩分类、比较大小的游戏","培养洗手好习惯","鼓励用语言表达情绪","每天坚持亲子阅读"]},"27":{"title":"第27个月","development":["能自己上楼梯（扶着栏杆）","会说4-5个词的句子","能认出几种颜色","开始对形状有兴趣"],"tips":["认颜色、认形状的启蒙游戏","多去公园和游乐场","培养跟小朋友分享的意识","可以开始简单的拼图"]},"28":{"title":"第28个月","development":["能跑得很稳","能说出自己名字","会画圆圈","开始会编故事"],"tips":["鼓励画画、涂鸦","讲故事让宝宝也参与编","培养午睡习惯","注意控制屏幕时间"]},"29":{"title":"第29个月","development":["能双脚跳离地","能说6-8个词的句子","会自己穿脱裤子","开始理解「等一下」"],"tips":["开始培养时间观念","练习自己上厕所","为幼儿园做准备","多提供社交机会"]},"30":{"title":"第30个月 · 2岁半","checkup":[{"name":"30月龄体检","desc":"常规体检、发育评估"}],"development":["能双脚交替上楼梯","会说完整句子，词汇量200+","知道性别差异","会自己上厕所","能和其他孩子一起玩"],"tips":["可以考虑入幼儿园","培养独立穿衣、吃饭","开始认字、数数启蒙","注意预防龋齿，定期看牙医"]},"31":{"title":"第31个月","development":["能双脚交替上楼梯","会骑三轮车","能说出自己的全名","开始有想象力游戏"],"tips":["鼓励角色扮演和想象游戏","多去户外探索大自然","培养安全意识","可以考虑报兴趣班"]},"32":{"title":"第32个月","development":["能单脚跳","会说完整句子","能数到10","开始理解规则"],"tips":["多玩规则类游戏（红绿灯等）","数数融入日常生活","开始英语启蒙","培养餐桌礼仪"]},"33":{"title":"第33个月","development":["能自己穿衣服","词汇量300+","会唱简单的歌","开始交朋友"],"tips":["鼓励跟小朋友一起玩","多唱歌、多听音乐","培养独立穿衣的自豪感","注意情绪引导"]},"34":{"title":"第34个月","development":["能画简单的形状","会说小故事","理解今天、明天","开始有幽默感"],"tips":["用日历帮宝宝理解时间","鼓励讲一天发生了什么","享受宝宝的幽默和玩笑","准备幼儿园入园物品"]},"35":{"title":"第35个月","development":["运动能力全面发展","能用剪刀剪纸","会问很多问题","开始理解情绪"],"tips":["多玩手工游戏（剪刀、橡皮泥）","教宝宝认识和管理情绪","为3岁生日做准备","与幼儿园老师多沟通"]},"36":{"title":"第36个月 · 3岁啦 🎂","vaccines":[{"name":"A+C群流脑疫苗（第1剂）","free":true}],"checkup":[{"name":"36月龄体检","desc":"身高体重、视力听力、发育评估"}],"development":["能双脚交替上楼梯","会骑三轮车","能说出完整的故事","会数数到10以上","开始理解时间概念","能跟小朋友合作玩耍"],"tips":["🎂 小奇奇3岁生日快乐！","幼儿园适应期，多给予安全感","培养自理能力（穿衣、吃饭、收拾）","开始英语启蒙的好时机","坚持每天亲子阅读","建立家庭规则和奖惩机制"]}}};
+
+// ==================== 常量 ====================
+const BIRTH = new Date(2025,8,21); // 2025年9月21日
+const DAYS_PER_MONTH = 30.4375;
+const STORAGE_KEY_CHECKS = 'baby-card-checks';
+const STORAGE_KEY_CUSTOM = 'baby-card-custom-todos';
+
+// ==================== 状态 ====================
+let currentMonth = 0;
+let isCurrentMonth = true;
+
+// ==================== 工具函数 ====================
+function calcAge(){
+  const now = new Date();
+  const diffDays = Math.floor((now - BIRTH) / (1000*60*60*24));
+  if(diffDays < 0) return {month:-1,day:0,totalDays:0};
+  const month = Math.floor(diffDays / DAYS_PER_MONTH);
+  const monthStart = new Date(BIRTH);
+  monthStart.setMonth(monthStart.getMonth() + month);
+  const day = Math.floor((now - monthStart) / (1000*60*60*24));
+  return {month,day,totalDays:diffDays};
+}
+
+function getData(m){
+  const key = String(m);
+  const d = MONTHLY_DATA.months[key];
+  if(!d) {
+    const nextKey = Object.keys(MONTHLY_DATA.months).filter(k=>Number(k)>=m).sort((a,b)=>Number(a)-Number(b))[0];
+    return MONTHLY_DATA.months[nextKey] || {title:'暂无数据',vaccines:[],checkup:[],development:[],tips:[]};
+  }
+  return {
+    title: d.title || ('第'+m+'个月'),
+    vaccines: d.vaccines || [],
+    checkup: d.checkup || [],
+    development: d.development || [],
+    tips: d.tips || []
+  };
+}
+
+function hasVaccine(m){
+  const d = MONTHLY_DATA.months[String(m)];
+  return d && d.vaccines && d.vaccines.length > 0;
+}
+
+// ==================== 持久化 ====================
+function getCheckState(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKS))||{}}catch{return{}}
+}
+function saveCheckState(s){localStorage.setItem(STORAGE_KEY_CHECKS,JSON.stringify(s))}
+
+function getCustomTodos(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM))||{}}catch{return{}}
+}
+function saveCustomTodos(t){localStorage.setItem(STORAGE_KEY_CUSTOM,JSON.stringify(t))}
+
+// ==================== 渲染 ====================
+function renderAge(){
+  const age = calcAge();
+  const el = document.getElementById('ageDisplay');
+  const bar = document.getElementById('progressBar');
+  if(age.month < 0){
+    el.innerHTML = '🐣 <span style="font-size:15px">还在妈妈肚子里，期待与你见面！</span>';
+    bar.style.width = '0%';
+    return;
+  }
+  if(age.month > 36){
+    el.innerHTML = '🎈 <span class="age-num">'+age.month+'</span> 个月 <span class="age-num">'+age.day+'</span> 天<br><span style="font-size:12px;color:#999">小奇奇长大啦！已是'+(age.month/12).toFixed(1)+'岁的大宝宝</span>';
+    bar.style.width = '100%';
+    return;
+  }
+  const monthLabel = age.month === 0 ? '新生儿' : age.month+'个月';
+  el.innerHTML = '<span class="age-num">'+monthLabel+'</span> <span class="age-num">'+age.day+'</span> 天';
+  bar.style.width = Math.min(100, (age.month/36*100))+'%';
+  return age;
+}
+
+function renderCard(m){
+  const data = getData(m);
+  const checks = getCheckState();
+  const customs = getCustomTodos();
+  const mk = String(m);
+  const ck = checks[mk] || {v:[],c:[],d:[],t:[],cu:[]};
+  if(!ck.v)ck.v=[];if(!ck.c)ck.c=[];if(!ck.d)ck.d=[];if(!ck.t)ck.t=[];if(!ck.cu)ck.cu=[];
+  const cm = customs[mk] || [];
+
+  let html = '<div class="card-month-title">📅 '+data.title+'</div>';
+
+  // 疫苗板块
+  if(data.vaccines.length){
+    html += '<div class="section sec-vaccine"><div class="section-header"><span class="section-icon">💉</span>本月疫苗</div><div class="section-body">';
+    data.vaccines.forEach((v,i)=>{
+      const done = ck.v[i];
+      html += '<div class="section-item" data-type="v" data-idx="'+i+'"><span class="item-check'+(done?' checked':'')+'">✓</span><span><b>'+v.name+'</b>'+(v.desc?' <span style="font-size:12px;color:#999">'+v.desc+'</span>':'')+'</span></div>';
+    });
+    html += '</div></div>';
+  }
+
+  // 体检板块
+  if(data.checkup.length){
+    html += '<div class="section sec-checkup"><div class="section-header"><span class="section-icon">🩺</span>本月体检</div><div class="section-body">';
+    data.checkup.forEach((c,i)=>{
+      const done = ck.c[i];
+      html += '<div class="section-item" data-type="c" data-idx="'+i+'"><span class="item-check'+(done?' checked':'')+'">✓</span><span><b>'+c.name+'</b>'+(c.desc?' <span style="font-size:12px;color:#999">'+c.desc+'</span>':'')+'</span></div>';
+    });
+    html += '</div></div>';
+  }
+
+  // 发育板块
+  if(data.development.length){
+    html += '<div class="section sec-develop"><div class="section-header"><span class="section-icon">🧠</span>发育变化</div><div class="section-body">';
+    data.development.forEach((d,i)=>{
+      const done = ck.d[i];
+      html += '<div class="section-item" data-type="d" data-idx="'+i+'"><span class="item-check'+(done?' checked':'')+'">✓</span><span>'+d+'</span></div>';
+    });
+    html += '</div></div>';
+  }
+
+  // 贴士板块
+  if(data.tips.length){
+    html += '<div class="section sec-tips"><div class="section-header"><span class="section-icon">💡</span>养育贴士</div><div class="section-body">';
+    data.tips.forEach((t,i)=>{
+      const done = ck.t[i];
+      html += '<div class="section-item" data-type="t" data-idx="'+i+'"><span class="item-check'+(done?' checked':'')+'">✓</span><span>'+t+'</span></div>';
+    });
+    html += '</div></div>';
+  }
+
+  // 自定义待办
+  html += '<div class="section sec-custom"><div class="section-header"><span class="section-icon">✏️</span>自定义待办</div><div class="section-body">';
+  cm.forEach((todo,i)=>{
+    const done = ck.cu[i];
+    html += '<div class="custom-item" data-type="cu" data-idx="'+i+'"><span class="item-check'+(done?' checked':'')+'">✓</span><span>'+todo+'</span><button class="custom-del" data-del="'+i+'">✕</button></div>';
+  });
+  html += '<button class="add-custom-btn" id="addCustomBtn">＋ 添加待办事项</button>';
+  html += '</div></div>';
+
+  document.getElementById('mainCard').innerHTML = html;
+
+  // 绑定勾选事件
+  document.querySelectorAll('.section-item,.custom-item').forEach(el=>{
+    el.querySelector('.item-check').addEventListener('click',function(e){
+      e.stopPropagation();
+      toggleCheck(el.dataset.type, parseInt(el.dataset.idx));
+    });
+  });
+
+  // 绑定删除事件
+  document.querySelectorAll('.custom-del').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      deleteCustom(parseInt(this.dataset.del));
+    });
+  });
+
+  // 绑定添加事件
+  const addBtn = document.getElementById('addCustomBtn');
+  if(addBtn){
+    addBtn.addEventListener('click',showAddModal);
+  }
+}
+
+function toggleCheck(type,idx){
+  const checks = getCheckState();
+  const mk = String(currentMonth);
+  if(!checks[mk]) checks[mk] = {v:[],c:[],d:[],t:[],cu:[]};
+  const ck = checks[mk];
+  const arr = ck[type];
+  arr[idx] = !arr[idx];
+  saveCheckState(checks);
+  renderCard(currentMonth);
+}
+
+function deleteCustom(idx){
+  const customs = getCustomTodos();
+  const mk = String(currentMonth);
+  if(!customs[mk]) return;
+  customs[mk].splice(idx,1);
+  if(customs[mk].length===0) delete customs[mk];
+  // 同时清理勾选状态
+  const checks = getCheckState();
+  if(checks[mk] && checks[mk].cu) checks[mk].cu.splice(idx,1);
+  saveCustomTodos(customs);
+  saveCheckState(checks);
+  renderCard(currentMonth);
+}
+
+function showAddModal(){
+  document.getElementById('modalOverlay').style.display = 'flex';
+  document.getElementById('modalInput').value = '';
+  document.getElementById('modalInput').focus();
+}
+
+function hideAddModal(){
+  document.getElementById('modalOverlay').style.display = 'none';
+}
+
+function confirmAdd(){
+  const val = document.getElementById('modalInput').value.trim();
+  if(!val) return;
+  const customs = getCustomTodos();
+  const mk = String(currentMonth);
+  if(!customs[mk]) customs[mk] = [];
+  customs[mk].push(val);
+  saveCustomTodos(customs);
+  hideAddModal();
+  renderCard(currentMonth);
+  showToast('✅ 已添加');
+}
+
+// ==================== 月龄导航 ====================
+function updateNav(){
+  const age = calcAge();
+  const realMonth = age.month;
+  isCurrentMonth = (currentMonth === realMonth);
+  document.getElementById('navLabel').textContent = isCurrentMonth ? '● 本月' : currentMonth+'月龄';
+  document.getElementById('btnPrev').disabled = currentMonth <= 0;
+  document.getElementById('btnNext').disabled = currentMonth >= 36;
+
+  // 导航按钮中高亮当前真实月龄
+  document.getElementById('navCurrent').style.background = isCurrentMonth ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.85)';
+}
+
+function buildMonthSelector(){
+  const sel = document.getElementById('monthSelector');
+  let html = '';
+  for(let i=0;i<=36;i++){
+    const v = hasVaccine(i);
+    html += '<button class="month-dot'+(i===currentMonth?' active':'')+(v?' has-vaccine':'')+'" data-m="'+i+'">'+(i===0?'新':i)+'</button>';
+  }
+  sel.innerHTML = html;
+
+  sel.querySelectorAll('.month-dot').forEach(dot=>{
+    dot.addEventListener('click',function(){
+      navigateTo(parseInt(this.dataset.m));
+    });
+  });
+}
+
+function navigateTo(m){
+  if(m === currentMonth) return;
+  const wrapper = document.getElementById('cardWrapper');
+  const dir = m > currentMonth ? 'slide-out-left' : 'slide-out-right';
+  wrapper.classList.add(dir);
+  setTimeout(()=>{
+    currentMonth = m;
+    renderCard(m);
+    updateNav();
+    buildMonthSelector();
+    wrapper.classList.remove(dir);
+    wrapper.classList.add('slide-in');
+    setTimeout(()=>wrapper.classList.remove('slide-in'),350);
+  },200);
+}
+
+// ==================== 保存图片 ====================
+function saveCardImage(){
+  const card = document.getElementById('mainCard');
+  // 简单方案：提示用户截图
+  // 如果浏览器支持，用 Canvas 生成
+  showToast('📷 请用手机截图保存\n（或长按卡片区域）');
+}
+
+// ==================== Toast ====================
+function showToast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = msg.replace(/\n/g,'<br>');
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),1900);
+}
+
+// ==================== 月龄选择器折叠 ====================
+function toggleMonthSelector(){
+  const sel = document.getElementById('monthSelector');
+  sel.classList.toggle('open');
+}
+
+// ==================== 初始化 ====================
+function init(){
+  const age = calcAge();
+  currentMonth = Math.max(0, Math.min(36, age.month));
+  renderAge();
+  renderCard(currentMonth);
+  updateNav();
+  buildMonthSelector();
+
+  // 事件绑定
+  document.getElementById('btnPrev').addEventListener('click',()=>navigateTo(currentMonth-1));
+  document.getElementById('btnNext').addEventListener('click',()=>navigateTo(currentMonth+1));
+  document.getElementById('navCurrent').addEventListener('click',toggleMonthSelector);
+  document.getElementById('btnSave').addEventListener('click',saveCardImage);
+  document.getElementById('btnReset').addEventListener('click',()=>{
+    if(confirm('确定要清除所有勾选状态吗？')) {
+      localStorage.removeItem(STORAGE_KEY_CHECKS);
+      renderCard(currentMonth);
+      showToast('🔄 已清除');
+    }
+  });
+  document.getElementById('modalCancel').addEventListener('click',hideAddModal);
+  document.getElementById('modalConfirm').addEventListener('click',confirmAdd);
+  document.getElementById('modalOverlay').addEventListener('click',function(e){
+    if(e.target === this) hideAddModal();
+  });
+  document.getElementById('modalInput').addEventListener('keydown',function(e){
+    if(e.key === 'Enter') confirmAdd();
+  });
+
+  // 滑动手势
+  let touchStartX = 0;
+  const wrapper = document.getElementById('cardWrapper');
+  wrapper.addEventListener('touchstart',e=>{touchStartX = e.touches[0].clientX});
+  wrapper.addEventListener('touchend',e=>{
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if(Math.abs(dx) > 60){
+      if(dx > 0) navigateTo(currentMonth-1);
+      else navigateTo(currentMonth+1);
+    }
+  });
+}
+
+// 如果浏览器支持 Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
